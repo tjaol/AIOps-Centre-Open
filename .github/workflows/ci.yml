@@ -197,6 +197,9 @@ jobs:
           # As scripts/ci-stack.sh (ADR-172): from here on a killed worker's job is taken over after 30 s, not 60, so
           # the drills wait less. The first run above used the shipped value; this start replaces the workers anyway.
           sed -i 's/^JOB_LEASE_SECONDS=.*/JOB_LEASE_SECONDS=30/' .env && grep -q '^JOB_LEASE_SECONDS=30$' .env
+          # A fast runner sends the browser tests' requests at more than 600 a minute from one address, the shipped limit,
+          # and then the platform rightly answers 429. The limit itself is tested in the backend tests.
+          sed -i 's/^RATE_LIMIT_PER_MINUTE=.*/RATE_LIMIT_PER_MINUTE=6000/' .env && grep -q '^RATE_LIMIT_PER_MINUTE=6000$' .env
           AIOPS_NO_OPEN=1 ./scripts/start.sh >/dev/null; t2=$(date +%s)
           git checkout backend/app/__init__.py
           echo "start.sh with nothing changed: $((t1 - t0)) s; after a code change: $((t2 - t1)) s" | tee -a "$GITHUB_STEP_SUMMARY"

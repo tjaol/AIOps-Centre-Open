@@ -65,6 +65,9 @@ sed -i "s/^ADMIN_TOKEN=.*/ADMIN_TOKEN=ci-$(od -An -N16 -tx1 /dev/urandom | tr -d
 # sooner. Heartbeats still come every lease/3 (10 s). AIOPS_CI_LEASE_SECONDS=60 runs it as shipped.
 sed -i "s/^JOB_LEASE_SECONDS=.*/JOB_LEASE_SECONDS=${AIOPS_CI_LEASE_SECONDS:-30}/" .env
 grep -q "^JOB_LEASE_SECONDS=" .env || echo "JOB_LEASE_SECONDS=${AIOPS_CI_LEASE_SECONDS:-30}" >> .env
+# A fast machine sends the browser tests' requests at more than the shipped 600 a minute: then the platform answers 429.
+sed -i "s/^RATE_LIMIT_PER_MINUTE=.*/RATE_LIMIT_PER_MINUTE=6000/" .env
+grep -q "^RATE_LIMIT_PER_MINUTE=" .env || echo "RATE_LIMIT_PER_MINUTE=6000" >> .env
 for v in ${VOLUMES[@]+"${VOLUMES[@]}"}; do docker volume create "${ID}_$v" >/dev/null; done
 docker compose config --images | grep -q "^aiops-centre-backend:local$" && { echo "refusing: would use the installed image" >&2; exit 2; }
 
