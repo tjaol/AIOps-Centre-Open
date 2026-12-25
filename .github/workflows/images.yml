@@ -1,0 +1,28 @@
+name: arm64 images
+
+# Apple Silicon Macs run linux/arm64 images. Building them under QEMU is slow, so this only runs by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v4
+      - name: Build backend (api + worker) image for arm64
+        run: docker buildx build --platform linux/arm64 --load -t aiops-backend:arm64 ./backend
+      - name: Build web image for arm64
+        run: docker buildx build --platform linux/arm64 -t aiops-web:arm64 ./frontend
+      - name: Tools inside the arm64 worker image
+        run: |
+          docker run --rm --platform linux/arm64 --entrypoint sh aiops-backend:arm64 -c \
+            'uname -m && codex --version && bwrap --version && socat -V | head -2 && git --version &&
+             python -c "import claude_agent_sdk as c; print(\"claude-agent-sdk\", c.__version__)"'

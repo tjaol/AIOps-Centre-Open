@@ -1,0 +1,70 @@
+/* 头脑风暴 (ADR-198): the conversation list on the left (dashed line), the discussion or the new form on the right,
+   left-aligned and filling the panel like 指令与回答; on a phone the list becomes a select above the discussion. */
+.bs-panel {
+  display: grid; grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); padding: 10px 12px;
+  height: 600px;   /* useFillHeight makes it as tall as the window below its top */
+}
+.bs-panel.narrow { display: flex; flex-direction: column; gap: 8px; padding: 8px; height: auto !important; }
+.bs-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding-left: 12px; }
+.bs-panel.narrow .bs-main { padding-left: 0; flex: 1 1 auto; }
+.bs-mlist { display: flex; gap: 6px; align-items: center; }
+.bs-mselect { flex: 1 1 auto; min-width: 0; }
+
+.bs-intro { margin: 0; color: var(--cc-dim); font-size: 13px; line-height: 1.6; }
+.bs-new { display: flex; flex-direction: column; gap: 8px; max-width: 900px; }
+.bs-label { color: var(--cc-dim); font-size: 12px; white-space: nowrap; }
+.bs-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bs-hint { color: var(--cc-dim); font-size: 12px; }
+.bs-dim { color: var(--cc-faint); font-size: 11px; }
+.bs-resizable textarea, textarea.bs-resizable { resize: vertical; }
+.bs-agents { display: flex; flex-wrap: wrap; gap: 6px; }
+.bs-agent {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font: inherit; font-size: 12px;
+  border: 1px solid var(--cc-line-strong); background: rgba(0, 0, 0, 0.22); color: var(--cc-dim); cursor: pointer;
+}
+.bs-agent.on { border-color: var(--cc-accent); color: var(--cc-text); background: rgba(62, 224, 255, 0.12); }
+.bs-side { padding: 0 6px; border-radius: 4px; font-size: 11px; line-height: 18px; }
+.bs-side.pro { background: rgba(10, 172, 35, 0.2); color: var(--cc-good-text); }
+.bs-side.con { background: rgba(241, 138, 89, 0.2); color: var(--cc-serious); }
+
+.bs-discussion { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 1 auto; }
+.bs-head { display: flex; flex-direction: column; gap: 4px; }
+.bs-title { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.bs-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 999px; font-size: 11px; line-height: 20px;
+  border: 1px solid var(--cc-line-strong); color: var(--cc-dim);
+}
+.bs-meta .cc-chip { font-size: 11px; }
+.bs-thread { flex: 1 1 auto; height: auto; min-height: 200px; }
+.bs-panel.narrow .bs-thread { min-height: 46dvh; max-height: 62dvh; }
+.bs-turn.bs-pro .cc-ans-bubble { border-left-color: var(--cc-good); }
+.bs-turn.bs-con .cc-ans-bubble { border-left-color: var(--cc-serious); }
+.bs-summary .cc-ans-bubble { border-left-color: var(--cc-good); background: rgba(10, 172, 35, 0.08); }
+.bs-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bs-follow { display: flex; gap: 6px; align-items: flex-end; }
+.bs-follow > .ant-input-textarea-affix-wrapper, .bs-follow > textarea { flex: 1 1 auto; }
+.bs-follow-side { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.bs-modal { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 767px) {
+  .bs-follow { flex-direction: column; align-items: stretch; }
+  .bs-follow-side { flex-direction: row; justify-content: flex-start; }
+  .bs-follow-side .ant-btn { flex: 1 1 auto; }
+  .bs-title { white-space: normal; }
+}
+
+/* ADR-203: machines a discussion may use, and what an agent did on them (compact, phone too) */
+.bs-machines { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bs-mchip { cursor: pointer; background: transparent; font: inherit; font-size: 11px; }
+.bs-mchip.on { border-color: var(--cc-accent); color: var(--cc-text); }
+.bs-mwork { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+.bs-mintro { color: var(--cc-dim); font-size: 13px; }
+.bs-mjob { font-size: 12px; padding: 4px 8px; border-left: 2px solid var(--cc-line-strong); background: rgba(0, 0, 0, 0.18); border-radius: 4px; }
+.bs-mjob.live { border-left-color: var(--cc-accent); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bs-mjob.confirm { border-left-color: var(--cc-crit); }
+.bs-mjob summary { cursor: pointer; }
+.bs-mlink { font-size: 12px; }
+.bs-mcmd { display: block; font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--cc-text); opacity: 0.85; }
+.bs-mjob.live .bs-mcmd { flex-basis: 100%; }
+.bs-mstep { margin-top: 3px; display: flex; flex-direction: column; gap: 1px; }
+.bs-mbtns { display: inline-flex; gap: 6px; }

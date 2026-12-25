@@ -1,0 +1,157 @@
+# AI Ops Centre — local stack. Works with Docker Desktop or OrbStack on macOS (Apple Silicon and Intel)
+# and with Docker on Linux. Every port is bound to 127.0.0.1 only.
+name: aiops-centre
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aiops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aiops}
+      POSTGRES_DB: ${POSTGRES_DB:-aiops}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aiops} -d ${POSTGRES_DB:-aiops}"]
+      # Checked every second while starting, every 10 s after (ADR-055: the other services wait for it).
+      start_period: 60s
+      start_interval: 1s
+      interval: 10s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    image: aiops-centre-backend:local   # one image for api and worker
+    restart: unless-stopped
+    command: ["api"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-aiops}:${POSTGRES_PASSWORD:-aiops}@db:5432/${POSTGRES_DB:-aiops}
+      WORKSPACE_ROOT: /workspaces
+      LOCAL_PROJECTS_ROOT: /host
+      QUICK_PROJECTS_ROOT: /quick-projects
+    volumes:
+      - workspaces:/workspaces
+      # Your folders, for "Browse" when you pick a project's folder (ADR-125). Only this container sees
+      # them, never the worker where agents run. HOST_BROWSE_DIR is written to .env by start.sh /
+      # rebuild.ps1 (your user folder, e.g. C:\Users\you); set it yourself to use another drive.
+      - ${HOST_BROWSE_DIR:-./projects}:/host
+      # "Quick start" folders (ADR-126): projects\<name> in this install folder, made by the platform.
+      - ./projects:/quick-projects
+      # Agent logins, so the Agent centre health check sees what the worker sees.
+      - codex-home:/home/app/.codex
+      - claude-home:/home/app/.claude
+    # Runs as a non-root user and needs no privileges at all (ADR-058).
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      # Bare sockets, no site-packages: this starts a Python every time (ADR-254).
+      test: ["CMD", "python", "-S", "-E", "-c", "import socket; c = socket.create_connection(('127.0.0.1', 8000), 4); c.sendall(b'GET /api/v1/health HTTP/1.0\\r\\n\\r\\n'); assert b' 200 ' in c.recv(64)"]
+      start_period: 120s
+      start_interval: 1s
+      interval: 30s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    # Built by "api" only: building one image name twice gave it another label each time, and every rebuild then
+    # replaced api and worker even when nothing had changed.
+    image: aiops-centre-backend:local
+    pull_policy: never
+    restart: unless-stopped
+    command: ["worker"]
+    # Two by default: a run waiting for a tool approval keeps its worker busy (ADR-015).
+    deploy:
+      replicas: ${WORKER_REPLICAS:-4}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-aiops}:${POSTGRES_PASSWORD:-aiops}@db:5432/${POSTGRES_DB:-aiops}
+      WORKSPACE_ROOT: /workspaces
+      # Agent-written code is only ever tested inside bubblewrap (no network, no secrets).
+      TEST_SANDBOX: required
+    volumes:
+      - workspaces:/workspaces
+      - codex-home:/home/app/.codex     # `codex login` writes auth.json here (scripts/agent-login.sh)
+      - claude-home:/home/app/.claude   # Claude Code session files
+    # Codex and Claude Code sandbox agent commands with bubblewrap (no network, writes only in the
+    # run's worktree, own PID namespace). bubblewrap needs user namespaces (blocked by Docker's
+    # default seccomp profile) and a fresh /proc mount (blocked by Docker's masked /proc paths),
+    # so this one container relaxes both. It still runs as a non-root user with no capabilities.
+    # See ARCHITECTURE_DECISIONS.md ADR-014.
+    security_opt:
+      - seccomp=unconfined
+      - systempaths=unconfined
+      # Linux hosts with AppArmor (Ubuntu): the default docker profile forbids the mounts bubblewrap
+      # needs. No effect on Docker Desktop / OrbStack on macOS. See ADR-014.
+      - apparmor=unconfined
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      api:
+        condition: service_healthy   # api runs the migrations
+
+  # Automatic database backup (pg_dump) into ./backups/auto on the host: one when it starts if the newest is
+  # older than BACKUP_INTERVAL_HOURS, then again every BACKUP_INTERVAL_HOURS; keeps the newest
+  # BACKUP_AUTO_KEEP. Works the same on Windows, macOS and Linux (no scheduler needed). scripts/start.sh and
+  # scripts/rebuild.ps1 also ask it for a "pre-rebuild" backup before every build.
+  db-backup:
+    image: postgres:16-alpine           # same pg_dump version as the server
+    restart: unless-stopped
+    # tr strips Windows line endings, in case the script was checked out with CRLF.
+    entrypoint: ["sh", "-c", "tr -d '\\r' < /opt/aiops/db-autobackup.sh > /tmp/db-autobackup.sh && exec sh /tmp/db-autobackup.sh loop"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-aiops}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-aiops}
+      PGDATABASE: ${POSTGRES_DB:-aiops}
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_AUTO_KEEP: ${BACKUP_AUTO_KEEP:-14}
+      BACKUP_PRE_REBUILD_KEEP: ${BACKUP_PRE_REBUILD_KEEP:-10}
+    volumes:
+      - ./scripts/db-autobackup.sh:/opt/aiops/db-autobackup.sh:ro
+      - ./backups/auto:/backups
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE]   # write into ./backups/auto when the host user owns it (Linux)
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+
+# All data lives in these four volumes, so `docker compose up -d --build` (new images) never touches it.
+# They are "external": compose never creates or deletes them, so even `docker compose down -v` keeps
+# them. scripts/volumes.sh (called by start.sh / rebuild.ps1) creates them on a fresh install; the names
+# are the ones compose gave them before, so an existing install keeps its data unchanged. Deleting them
+# on purpose: `make reset`. See docs/operations.md "数据安全".
+volumes:
+  pgdata:
+    external: true
+    name: aiops-centre_pgdata
+  workspaces:
+    external: true
+    name: aiops-centre_workspaces
+  codex-home:            # Codex login (auth.json from the device-code sign-in)
+    external: true
+    name: aiops-centre_codex-home
+  claude-home:           # Claude Code session files (the tokens themselves are in .env)
+    external: true
+    name: aiops-centre_claude-home

@@ -1,0 +1,20 @@
+/* Agent centre: one block per agent; fields wrap to the available width (no horizontal scrollbar). */
+/* ADR-164: the main developer line, left-aligned and wrapping like the agent fields. */
+.ag-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
+.ag-main-title { font-weight: 600; white-space: nowrap; }
+.ag-main-hint { font-size: 12px; flex: 1 1 100%; }
+.ag-list { display: flex; flex-direction: column; gap: 10px; }
+.ag-item { border: 1px solid rgba(128, 160, 200, 0.22); border-radius: 8px; padding: 10px 14px; min-width: 0; }
+.ag-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ag-head-right { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; }
+.ag-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; margin-top: 10px; }
+.ag-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ag-field-wide { grid-column: span 2; }
+.ag-label { font-size: 12px; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-foot { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.ag-foot .ant-typography { word-break: break-word; }
+@media (max-width: 420px) {
+  .ag-fields { grid-template-columns: 1fr 1fr; }
+  .ag-field-wide { grid-column: 1 / -1; }
+  .ag-item { padding: 8px 10px; }
+}

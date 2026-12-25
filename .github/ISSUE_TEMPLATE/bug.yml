@@ -1,0 +1,30 @@
+name: 🐞 问题 / Bug
+description: 有东西坏了 / Something is broken
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        贴日志和截图前，请删掉口令、token、个人路径和内网地址。安全漏洞请看 SECURITY.md，不要写在这里。
+        Remove tokens, personal paths and private addresses from logs and screenshots. For vulnerabilities see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么？怎么重现？ / What happened, and how can we reproduce it?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你本来以为会怎样？ / What did you expect?
+  - type: input
+    id: env
+    attributes:
+      label: 系统和版本 / System and version
+      placeholder: Windows 11 / macOS 15，Docker Desktop 版本，git commit
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志（选填） / Logs (optional)
+      description: "`./scripts/doctor.sh` 的输出很有用。/ The output of `./scripts/doctor.sh` helps."
+      render: text

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Ops 灵感</title>
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="errors.js"></script>
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header>
+    <select id="history" aria-label="最近的灵感" hidden></select>
+    <input id="title" aria-label="标题" maxlength="300" hidden>
+    <button id="rename" class="quiet" aria-label="改标题" title="改标题" hidden>✎</button>
+    <b id="brand">AI Ops 灵感</b>
+    <button id="new" class="quiet" hidden>＋ 新灵感</button>
+    <button id="gear" class="quiet" aria-label="设置" title="设置" hidden>⚙</button>
+  </header>
+  <div id="update" role="status" hidden></div>
+
+  <section id="connect" hidden>
+    <h2>连接你的平台</h2>
+    <p><select class="lang" aria-label="语言"><option value="zh">中文</option><option value="en">English</option></select></p>
+    <p>只需做一次。插件不需要你的登录口令，它会拿到一个自己的钥匙，只能提问、讨论和建项目。</p>
+    <label for="address">平台地址</label>
+    <div class="row">
+      <input id="address" spellcheck="false" autocomplete="off">
+      <button id="pair" class="primary">连接</button>
+    </div>
+    <div id="pairing" hidden>
+      <p>平台页面已经打开。核对连接码一样，再点“允许”：</p>
+      <div id="code"></div>
+      <p class="dim">没看到页面？<a id="pairlink" target="_blank" rel="noreferrer">点这里打开</a>。这边会自动连上。</p>
+    </div>
+  </section>
+
+  <section id="settings" hidden>
+    <h2>设置</h2>
+    <p id="who"></p>
+    <p><span>语言</span> <select class="lang" aria-label="语言"><option value="zh">中文</option><option value="en">English</option></select></p>
+    <label class="check"><input type="checkbox" id="follow"> 切换标签页时自动读当前网页</label>
+    <p class="dim">不勾也能用：在要问的网页上点一下插件图标，或按 Alt+Q。</p>
+    <div class="row"><button id="leave" class="danger">断开连接</button><button id="back">返回</button></div>
+  </section>
+
+  <main id="main" hidden>
+    <ol id="steps" aria-label="进度"><li>灵感</li><li>提问</li><li>头脑风暴</li><li>项目</li></ol>
+    <div id="start">
+      <button type="button" id="toThread" class="quiet" hidden>← 回到对话</button>
+      <div id="about"></div>
+      <div id="films"></div>
+      <div id="ideas"></div>
+    </div>
+    <div id="thread" aria-live="polite"></div>
+    <div id="next"></div>
+    <form id="composer">
+      <div id="note" role="status" hidden></div>
+      <div id="thumbs"></div>
+      <div id="box">
+        <div id="page"></div>
+        <textarea id="text" rows="2" aria-label="想问什么"></textarea>
+        <select id="speed" aria-label="回答快慢" title="自动：简单的和搜索用快的模型，要动脑的用更强的。也可以自己定"><option value="auto">⚡ 自动选快慢</option><option value="fast">⚡ 快</option><option value="deep">⚡ 深想</option></select>
+      </div>
+      <div class="row">
+        <button type="submit" id="ask" class="primary">提问</button>
+        <button type="button" id="discuss">头脑风暴</button>
+        <select id="mode" aria-label="讨论方式"><option value="free">自由讨论</option><option value="debate">正反方</option></select>
+        <button type="button" id="stop" hidden>停止</button>
+        <span id="voice"><button type="button" id="unspoken" class="quiet" hidden>取消</button><button type="button" id="mic">🎤</button></span>
+      </div>
+    </form>
+  </main>
+  <div id="error" role="alert" hidden></div>
+</body>
+</html>

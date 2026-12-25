@@ -1,0 +1,266 @@
+name: CI
+
+# Runs on GitHub-hosted runners. Never change this to self-hosted runners in a public repository: a pull
+# request from a stranger would then run its code on that machine.
+# The next line tells the platform that this workflow does everything scripts/ci.sh does.
+# aiops-ci: covers scripts/ci.sh
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read         # `tested` reads the pull request's own run
+  pull-requests: read
+
+jobs:
+  # A squash merge of an up-to-date branch gives main exactly the files its pull request was tested with. Then
+  # nothing below runs again. Any doubt (or GitHub not answering) means: run everything.
+  tested:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    outputs:
+      same: ${{ steps.same.outputs.same }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: same
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci-already-tested.py
+
+  backend:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40   # a shared PC, not a dedicated VM: other jobs may run beside this one
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: aiops
+          POSTGRES_PASSWORD: aiops
+          POSTGRES_DB: aiops_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aiops -d aiops_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://aiops:aiops@localhost:5432/aiops_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - name: Throwaway Postgres does not wait for the disk (as in scripts/ci.sh)
+        working-directory: ${{ github.workspace }}
+        run: |
+          for s in fsync synchronous_commit full_page_writes; do
+            docker exec "${{ job.services.postgres.id }}" psql -q -U aiops -d aiops_test -c "ALTER SYSTEM SET $s = off"
+          done
+          docker exec "${{ job.services.postgres.id }}" psql -q -U aiops -d aiops_test -c "SELECT pg_reload_conf()"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: System packages (sandbox for platform tests)
+        timeout-minutes: 5   # a stuck apt mirror once held this job for 15+ minutes
+        run: |
+          # The local runners share one machine: they have both packages since their first run, and two jobs that ran
+          # apt-get at once failed on its lock (run 50280378493). So install only what is missing, and wait for the lock.
+          if ! { command -v bwrap && command -v socat; }; then
+            sudo apt-get update -q && sudo apt-get -o DPkg::Lock::Timeout=200 install -y -q bubblewrap socat
+          fi
+          # Ubuntu 24.04 blocks unprivileged user namespaces for bwrap by default (the WSL kernel has no such switch).
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Codex CLI (same version as the worker image)
+        # Into this job's own folder, not `npm install -g`: the LocalCI runners on one machine share the node
+        # toolcache, and two jobs installing globally at once failed with ENOTEMPTY (PR 127, run 49234952392).
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/codex" @openai/codex@0.173.0
+          echo "$RUNNER_TEMP/codex/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/codex/node_modules/.bin/codex" --version
+      - name: Install (exact versions from requirements.lock, same as the Docker image)
+        id: install
+        run: pip install --require-hashes -r requirements.lock && pip install --no-deps -e .
+      - name: requirements.lock matches pyproject.toml
+        run: |
+          pip install -q uv==0.11.32
+          uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 --generate-hashes -o requirements.lock -q
+          git diff --exit-code requirements.lock
+      - name: Known vulnerabilities in the locked Python packages (ADR-058)
+        # CVE-2026-137940 (pillow 13.0.0, ImageMath integer divide can crash): no fixed version exists yet and the
+        # platform never uses ImageMath. Upgrade pillow and delete this exemption once a fix is out.
+        run: pip install -q pip-audit && pip-audit -r requirements.lock --require-hashes --disable-pip --ignore-vuln CVE-2026-137940
+      # Before the tests: test_phase73 runs quick-check.sh, whose mypy starts from this cache (ADR-260).
+      - name: Lint
+        run: ruff check app tests
+      - name: Types
+        run: mypy app
+      - name: Tests
+        # Also when lint or types are red, so that one run shows everything that is wrong.
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        # -rs lists skipped tests (sandbox and real Codex tests should run here); the rest as scripts/ci.sh does
+        run: pytest -q -rs -n 8 --dist worksteal --durations=10
+
+  frontend:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Known high-severity vulnerabilities in the web page's packages (ADR-058)
+        # retries only when npm's audit service does not answer (main went red on its 400, run 49543397739)
+        run: bash ../scripts/npm-audit.sh --omit=dev --audit-level=high
+      - name: API types match docs/openapi.json
+        run: npm run gen:api && git diff --exit-code src/api/schema.gen.ts
+      - run: npm test
+      # No `npm run build` here (ADR-260): the stack job builds the web image, whose Dockerfile type-checks and
+      # bundles the same files, and the stack job starts only after this one.
+
+  scripts:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Shell syntax
+        run: for f in scripts/*.sh *.command; do bash -n "$f" || exit 1; done
+      - name: Runs on the Mac's bash 3.2 (ADR-207)
+        run: python3 scripts/bash32-lint.py
+      - name: Work brief script (ADR-152)
+        run: python3 scripts/work-brief.py --self-test
+      - name: No action on a Node 20 major (ADR-192)
+        run: |
+          if grep -nE 'uses: *(actions/(checkout|setup-node|setup-python|upload-artifact|download-artifact|cache)@v[1-5]|docker/[a-z-]+-action@v[1-3])([^0-9]|$)' .github/workflows/*.yml; then
+            echo "Node 20 action above: use the node24 major"; exit 1
+          fi
+      - name: Compose file
+        run: |
+          cp .env.example .env && docker compose config -q
+
+  # Builds the real images with the repo's Dockerfiles (as ./scripts/start.sh does on the Mac), runs the
+  # self-check, and drives the Mock regression (ADR-040): goal breakdown, rework, merge queue, document
+  # task, tester, cancel, each through develop -> test -> review -> approval -> merge.
+  stack:
+    # Starts after frontend (pass or fail): building the images and starting the stack load the PC so much
+    # that frontend's timing-based UI tests time out when both run at once.
+    needs: [tested, frontend]
+    if: ${{ !cancelled() && needs.tested.outputs.same != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Allow user namespaces (needed by bubblewrap inside the worker)
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: First run (scripts/first-run.sh = start + doctor + Mock regression, as on the Mac)
+        run: |
+          set -euo pipefail
+          ./scripts/first-run.sh --no-smoke
+          tok=$(grep -E '^ADMIN_TOKEN=' .env | cut -d= -f2)
+          if grep -rqF "$tok" logs/; then echo "login token leaked into logs/"; exit 1; fi
+          # The browser tests' packages install meanwhile: the second run mostly waits for Mock tasks (ADR-260).
+          (cd frontend && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium) >"$RUNNER_TEMP/e2e-install.log" 2>&1 &
+          install=$!
+          ./scripts/first-run.sh --no-smoke   # re-running on a running platform is safe
+          wait "$install" || { cat "$RUNNER_TEMP/e2e-install.log"; exit 1; }
+      - name: Speed (ADR-055) - restart with no change, rebuild after a code change, scripts/bench.sh
+        run: |
+          set -euo pipefail
+          t0=$(date +%s); AIOPS_NO_OPEN=1 ./scripts/start.sh >/dev/null; t1=$(date +%s)
+          echo "# ci rebuild probe" >> backend/app/__init__.py
+          # As scripts/ci-stack.sh (ADR-172): from here on a killed worker's job is taken over after 30 s, not 60, so
+          # the drills wait less. The first run above used the shipped value; this start replaces the workers anyway.
+          sed -i 's/^JOB_LEASE_SECONDS=.*/JOB_LEASE_SECONDS=30/' .env && grep -q '^JOB_LEASE_SECONDS=30$' .env
+          AIOPS_NO_OPEN=1 ./scripts/start.sh >/dev/null; t2=$(date +%s)
+          git checkout backend/app/__init__.py
+          echo "start.sh with nothing changed: $((t1 - t0)) s; after a code change: $((t2 - t1)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          ./scripts/bench.sh | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Browser end-to-end tests (Playwright, frontend/e2e, ADR-056)
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          E2E_TOKEN=$(grep -E '^ADMIN_TOKEN=' ../.env | cut -d= -f2) E2E_BASE_URL=http://127.0.0.1:8080 npm run e2e
+      - name: Failure drills (scripts/drill.sh, ADR-059) - kill workers, restart Postgres, restart the stack
+        run: ./scripts/drill.sh
+      - name: What the page showed when a browser test failed
+        # In the log as well: the screenshots below are lost when the artifact storage quota is used up (Dec 18 and 19).
+        if: failure()
+        run: find frontend/e2e-results -name error-context.md -print -exec head -c 20000 {} \; 2>/dev/null || true
+      - name: Browser test screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: frontend/e2e-results/
+          if-no-files-found: ignore
+      - name: Backup and restore round trip (scripts/backup.sh, scripts/restore.sh)
+        run: |
+          set -euo pipefail
+          tok=$(grep -E '^ADMIN_TOKEN=' .env | cut -d= -f2)
+          api() { curl -fsS -H "Authorization: Bearer $tok" -H 'Content-Type: application/json' "$@"; }
+          names() { api http://127.0.0.1:8080/api/v1/projects | python3 -c 'import json,sys; print(sorted(p["name"] for p in json.load(sys.stdin)))'; }
+          ./scripts/backup.sh
+          b=$(ls -1d backups/[0-9]*-[0-9]* | sort | tail -1)
+          test -s "$b/db.dump" && test -s "$b/workspaces.tgz"
+          before=$(names)
+          api -X POST http://127.0.0.1:8080/api/v1/projects -d '{"name":"made after the backup"}' >/dev/null
+          ./scripts/restore.sh "$b" --yes
+          after=$(names)
+          echo "before: $before"; echo "after:  $after"
+          [ "$before" = "$after" ]
+          ./scripts/regression.sh --only rework   # the restored platform still works end to end
+      - name: Watchdog (scripts/watchdog.sh) sees the platform up, then down
+        run: |
+          set -euo pipefail
+          ./scripts/watchdog.sh | tee wd-up.log
+          grep -q ' up$' wd-up.log && grep -q 'item(s) need attention' wd-up.log
+          docker compose stop worker
+          ./scripts/watchdog.sh | tee wd-down.log
+          grep -q 'down: ' wd-down.log
+          docker compose start worker
+      - name: Data safety - automatic backups exist, `docker compose down -v` keeps every volume
+        run: |
+          set -euo pipefail
+          ls backups/auto/ | grep -q -- '-auto.dump$'          # db-backup container, at start
+          ls backups/auto/ | grep -q -- '-pre-rebuild.dump$'   # start.sh, before each rebuild
+          grep -qE '^HOST_BROWSE_DIR=.+' .env                    # "Browse" for project folders (ADR-125)
+          tok_browse=$(curl -fsS -H "Authorization: Bearer $(grep -E '^ADMIN_TOKEN=' .env | cut -d= -f2)" http://127.0.0.1:8080/api/v1/projects/browse)
+          echo "$tok_browse" | python3 -c 'import json,sys; assert json.load(sys.stdin)["enabled"]'
+          tok=$(grep -E '^ADMIN_TOKEN=' .env | cut -d= -f2)
+          count() { curl -fsS -H "Authorization: Bearer $tok" http://127.0.0.1:8080/api/v1/projects | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))'; }
+          before=$(count)
+          docker compose down -v
+          docker volume inspect aiops-centre_pgdata aiops-centre_workspaces aiops-centre_codex-home aiops-centre_claude-home >/dev/null
+          AIOPS_NO_OPEN=1 ./scripts/start.sh >/dev/null
+          after=$(count)
+          echo "projects before down -v: $before, after: $after"
+          [ "$before" -gt 0 ] && [ "$before" = "$after" ]
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=200

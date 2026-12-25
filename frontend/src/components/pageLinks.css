@@ -1,0 +1,5 @@
+.pg-links { margin-top: 4px; font-size: 12px; text-align: left; max-width: 100%; }
+.pg-link { overflow-wrap: anywhere; }
+.pg-sel { color: #8ba0b5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pg-images { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.pg-said { color: #8ba0b5; margin-left: 6px; }

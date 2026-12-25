@@ -1,0 +1,26 @@
+name: 💡 点子 / Idea
+description: 想要什么新功能？不用会写代码。/ What should it do next? No coding needed.
+title: "[点子 / Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你想要什么？ / What would you like?
+      description: 几句话就行，天马行空也欢迎。/ A few sentences are enough. Wild ideas welcome.
+      placeholder: 例如：我在手机上拍一张白板照片，它就能变成一组任务。/ e.g. I photograph a whiteboard and it becomes a set of tasks.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 什么时候会用到？（选填） / When would you use it? (optional)
+      description: 现在是怎么做的，哪里烦？/ How do you do it today, and what annoys you?
+  - type: dropdown
+    id: part
+    attributes:
+      label: 你想怎么参与？（选填） / How would you like to take part? (optional)
+      options:
+        - 只提点子 / Just sharing the idea
+        - 可以帮忙试用 / I can try it out
+        - 我想动手做 / I'd like to build it

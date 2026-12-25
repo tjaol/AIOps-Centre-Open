@@ -1,0 +1,319 @@
+/* Phones: compact everywhere (the owner, 6 Dec: "手机版要保证紧凑性"). Loaded last, so these app-wide rules win over the
+   desktop look of every page, including pages added later: left-aligned, full width, small paddings, no lone
+   right-aligned controls, no field narrower than the screen for no reason. Page-specific phone rules stay
+   next to their desktop rules; this file holds what applies to all pages. */
+@media (max-width: 767px) {
+  /* ---------- page frame ---------- */
+  .aiops-mcontent { padding: 8px !important; }
+  .aiops-mhead { height: 44px !important; line-height: 44px !important; padding-inline: 10px !important; }
+  .aiops-tabbar > a, .aiops-tabbar > button { height: 52px; }
+  .aiops-mcontent h1.ant-typography, .aiops-mcontent h2.ant-typography, .aiops-mcontent h3.ant-typography { font-size: 18px; margin: 0 0 6px; }
+  .aiops-mcontent h4.ant-typography { font-size: 16px; margin-bottom: 6px; }
+  .aiops-mcontent h5.ant-typography { font-size: 14px; margin: 10px 0 6px !important; }
+  .aiops-mcontent .ant-typography { margin-bottom: 6px; }
+  .aiops-mcontent .ant-space-vertical { gap: 8px !important; }
+  .aiops-mcontent .ant-space-horizontal.ant-space-gap-col-large, .aiops-mcontent .ant-space-horizontal.ant-space-gap-col-middle { column-gap: 8px !important; }
+  .aiops-mcontent .ant-space-gap-row-large, .aiops-mcontent .ant-space-gap-row-middle { row-gap: 8px !important; }
+  .aiops-mcontent .ant-row { row-gap: 8px !important; }
+
+  /* ---------- notices ---------- */
+  .aiops-shell .ant-alert { padding: 6px 10px; font-size: 13px; line-height: 1.5; margin-bottom: 8px !important; align-items: flex-start; }
+  .aiops-shell .ant-alert .ant-alert-icon { margin-inline-end: 8px; margin-top: 3px; }
+  .aiops-shell .ant-alert-with-description { padding: 8px 10px; }
+  .aiops-shell .ant-alert-with-description .ant-alert-icon { font-size: 16px; margin-top: 2px; }
+  .aiops-shell .ant-alert-with-description .ant-alert-message { font-size: 14px; margin-bottom: 2px; }
+  .aiops-shell .ant-alert-with-description .ant-alert-description { font-size: 13px; }
+  .aiops-shell .ant-alert-action { margin-inline-start: 8px; }
+
+  /* ---------- cards ---------- */
+  .aiops-shell .ant-card { border-radius: 8px; }
+  .aiops-shell .ant-card .ant-card-head { padding: 0 10px; min-height: 40px; font-size: 15px; }
+  .aiops-shell .ant-card .ant-card-head-title { padding: 8px 0 2px; }
+  .aiops-shell .ant-card .ant-card-extra { padding-bottom: 6px; }
+  .aiops-shell .ant-card .ant-card-body { padding: 10px; }
+  .aiops-shell .ant-card .ant-card .ant-card-body { padding: 8px 10px; }
+  .aiops-shell .ant-card + .ant-card, .aiops-shell .ant-card-bordered + .ant-card-bordered { margin-top: 8px; }
+
+  /* ---------- lists, details, forms ---------- */
+  .aiops-shell .ant-descriptions-item { padding-bottom: 6px !important; }
+  .aiops-shell .ant-descriptions-row > th, .aiops-shell .ant-descriptions-row > td { padding-bottom: 6px !important; }
+  .aiops-shell .ant-descriptions-bordered .ant-descriptions-item-label,
+  .aiops-shell .ant-descriptions-bordered .ant-descriptions-item-content { padding: 6px 8px !important; }
+  .aiops-shell .ant-descriptions-header { margin-bottom: 8px; }
+  .aiops-shell .ant-list-item { padding: 8px 0; }
+  .aiops-shell .ant-list-item-meta-avatar { margin-inline-end: 10px; }
+  .aiops-shell .ant-form-item { margin-bottom: 10px; }
+  .aiops-shell .ant-form-vertical .ant-form-item-label { padding-bottom: 2px; }
+  /* Inline forms stack into full-width fields instead of a ragged row of different widths. */
+  .aiops-shell .ant-form-inline { flex-direction: column; align-items: stretch; gap: 8px; }
+  .aiops-shell .ant-form-inline .ant-form-item { margin: 0; width: 100%; }
+  .aiops-shell .ant-form-inline .ant-form-item .ant-input, .aiops-shell .ant-form-inline .ant-form-item .ant-input-affix-wrapper,
+  .aiops-shell .ant-form-inline .ant-form-item .ant-select { width: 100% !important; min-width: 0 !important; }
+  .aiops-shell .ant-collapse > .ant-collapse-item > .ant-collapse-header { padding: 8px 10px; }
+  .aiops-shell .ant-collapse-ghost > .ant-collapse-item > .ant-collapse-header { padding-inline: 0; }
+  .aiops-shell .ant-collapse .ant-collapse-content > .ant-collapse-content-box { padding: 8px 10px; }
+  .aiops-shell .ant-tabs-nav { margin-bottom: 8px !important; }
+  .aiops-shell .ant-tabs-tab { padding: 6px 0; }
+  .aiops-shell .ant-tabs-tab + .ant-tabs-tab { margin-inline-start: 16px; }
+  .aiops-shell .ant-divider-horizontal { margin: 10px 0; }
+  .aiops-shell .ant-empty-normal { margin-block: 12px; }
+  .aiops-shell .ant-empty-normal .ant-empty-image { height: 32px; margin-bottom: 4px; }
+  .aiops-shell .ant-empty .ant-empty-image { height: 60px; }
+  .aiops-shell .ant-empty { margin-block: 8px; }
+  .aiops-shell .ant-table-placeholder .ant-empty { margin: 0; }
+  .aiops-shell .ant-statistic-content { font-size: 20px; }
+  .aiops-shell .ant-steps-item-description { font-size: 12px; }
+
+  /* Toolbars made of a Space with a select / search / buttons: the first control takes the row, the rest share
+     the next one, all left-aligned and as wide as the screen allows. */
+  .aiops-mcontent .ant-space-horizontal[style*="flex-wrap"] { width: 100%; }
+  .aiops-mcontent .ant-space-horizontal[style*="flex-wrap"] > .ant-space-item:has(> .ant-select:not(.ant-select-sm)),
+  .aiops-mcontent .ant-space-horizontal[style*="flex-wrap"] > .ant-space-item:has(> .ant-input-search) { flex: 1 1 160px; min-width: 0; }
+  .aiops-mcontent .ant-space-horizontal[style*="flex-wrap"] > .ant-space-item > .ant-select:not(.ant-select-sm),
+  .aiops-mcontent .ant-space-horizontal[style*="flex-wrap"] > .ant-space-item > .ant-input-search { width: 100% !important; min-width: 0 !important; }
+  .aiops-mcontent .ant-space-horizontal[style*="flex-wrap"] > .ant-space-item:first-child:has(> .ant-select:not(.ant-select-sm)) { flex-basis: 100%; }
+
+  /* Tables become labelled cards (responsive.css): narrower labels, pagination at the left. */
+  .rt .ant-table-tbody > tr > td[data-label]::before { flex-basis: 72px; }
+  .aiops-shell .ant-table-wrapper .ant-table-pagination.ant-pagination { justify-content: flex-start; margin: 8px 0 0; }
+  .aiops-shell .ant-pagination .ant-pagination-item, .aiops-shell .ant-pagination .ant-pagination-prev,
+  .aiops-shell .ant-pagination .ant-pagination-next { min-width: 30px; height: 30px; line-height: 28px; }
+
+  /* Selects keep their text at the normal size (only typed text needs 16 px against iOS zoom). */
+  .aiops-shell .ant-select-single .ant-select-selector { font-size: 14px; }
+
+  /* Login: the card fills the phone's width with the same small paddings. */
+  .aiops-login { padding: 10px !important; place-items: start center !important; padding-top: 18vh !important; }
+  .aiops-login .ant-card .ant-card-head { padding: 0 12px; min-height: 44px; }
+  .aiops-login .ant-card .ant-card-body { padding: 12px; }
+
+  /* ---------- drawer "More" ---------- */
+  .aiops-more .ant-drawer-header { padding: 10px 14px; }
+  .aiops-more .ant-menu-item { height: 40px !important; line-height: 40px !important; margin-block: 2px !important; }
+
+  /* ---------- command centre (overview, answers) ---------- */
+  .aiops-shell .cc { gap: 8px; }
+  .aiops-shell .cc-head { padding: 10px 12px; gap: 6px; }
+  .aiops-shell .cc-title { flex: 0 1 auto; margin-right: 6px; }
+  .aiops-shell .cc-title b { font-size: 17px; }
+  .aiops-shell .cc-title span { font-size: 9px; letter-spacing: 0.24em; }
+  /* The status and the header buttons are one left-aligned, wrapping row of small pills. */
+  .aiops-shell .cc-head-right { display: contents; }
+  .aiops-shell .cc-status { padding: 3px 10px; gap: 6px; font-size: 12px; line-height: 20px; }
+  .aiops-shell .cc-panel { padding: 10px 10px 10px; }
+  .aiops-shell .cc-panel::before, .aiops-shell .cc-panel::after { width: 10px; height: 10px; }
+  .aiops-shell .cc-ph { margin-bottom: 6px; flex-wrap: nowrap; }
+  .aiops-shell .cc-ph .cc-extra { flex: 1 1 0; min-width: 0; flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+  .aiops-shell .cc-ph .cc-extra .ant-btn-sm { padding: 0 2px; height: auto; min-height: 0; font-size: 12px; }
+  .aiops-shell .cc-ph .cc-extra { font-size: 12px; }
+  .aiops-shell .cc-empty { padding: 4px 2px; }
+  .aiops-shell .cc-ev { padding: 2px; gap: 6px; grid-template-columns: 58px 8px minmax(0, 1fr); }
+  .aiops-shell .cc-kpis { gap: 6px; }
+  .aiops-shell .cc-kpi { padding: 6px 8px; }
+  .aiops-shell .cc-kpi .cc-num { font-size: 20px; margin-top: 0; }
+  .aiops-shell .cc-stage .cc-node { width: 38px; height: 38px; font-size: 15px; }
+  .aiops-shell .cc-agents { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .aiops-shell .cc-agent { padding: 8px; gap: 10px; }
+
+  /* Order box: options in a tidy two-column grid instead of a ragged column of different widths. */
+  .aiops-shell .cc-cmd-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+  .aiops-shell .cc-cmd-opts > * { min-width: 0; }
+  .aiops-shell .cc-cmd-opts .ant-select, .aiops-shell .cc-cmd-opts > .ant-btn, .aiops-shell .cc-cmd-opts > .ant-dropdown-trigger { width: 100% !important; min-width: 0 !important; }
+  .aiops-shell .cc-cmd-opts .cc-cmd-preview { grid-column: 1 / -1; }
+  .aiops-shell .cc-cmd-switch { white-space: nowrap; }
+  .aiops-shell .cc-order .cc-cmd-input { min-height: 110px; }
+  .aiops-shell .cc-cmd-send { min-height: 42px; }
+
+  /* Getting started */
+  .aiops-shell .cc-gs { padding: 8px 10px; }
+  .aiops-shell .cc-gs-head { gap: 8px; }
+  .aiops-shell .cc-gs-actions { gap: 10px; }
+  .aiops-shell .cc-gs-steps { gap: 4px; margin-top: 6px; }
+  .aiops-shell .cc-gs-steps li { padding: 6px 8px; gap: 8px; }
+  .aiops-shell .cc-gs-body { line-height: 1.6; margin-top: 4px; }
+  .aiops-shell .cc-gs-cmds code { overflow-wrap: anywhere; white-space: normal; }
+
+  /* ---------- Agent centre ---------- */
+  .aiops-shell .ag-list { gap: 8px; }
+  .aiops-shell .ag-item { padding: 8px 10px; }
+  .aiops-shell .ag-head-right { margin-left: 0; gap: 8px; }
+  .aiops-shell .ag-fields { grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 6px; }
+  .aiops-shell .ag-field-wide { grid-column: 1 / -1; }
+}
+
+/* ADR-230: things that exist only on a phone. On wider screens a fold is not there at all and its content is laid
+   out as if it were not wrapped. */
+.pf-row, .cc-fold-btn, .ap-facts, .ap-toggle { display: none; }
+.pf, .pf-body { display: contents; }
+
+@media (max-width: 767px) {
+  html { overscroll-behavior-y: contain; -webkit-text-size-adjust: 100%; }
+  .aiops-shell { -webkit-tap-highlight-color: transparent; }
+  .aiops-shell a, .aiops-shell button, .ant-modal button, .ant-drawer button { touch-action: manipulation; }
+  /* A press is answered at once, like in an app (there is no hover to show it). */
+  .aiops-tabbar > *:active, .aiops-apps > a:active, .pf-row:active, .aiops-cols button:active, .aiops-shell .cc-row:active,
+  .aiops-shell .cc-kpi:active, .aiops-shell .aiops-task:active, .aiops-mhead button:active { opacity: 0.6; }
+
+  /* ---------- header: where am I, and back ---------- */
+  .aiops-mhead .aiops-brand { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+  .aiops-mback { width: 40px; height: 44px; margin-left: -10px; margin-right: -8px; border: 0; background: none; color: #3ee0ff; font-size: 18px; cursor: pointer; }
+  .aiops-mhead .aiops-find-btn { width: 40px; height: 36px; border: 0; font-size: 19px; }
+  .aiops-shell .aiops-ptitle, .aiops-shell [data-testid="task-crumbs"], .aiops-shell .aiops-jump, .aiops-shell .aiops-drag-hint,
+  .aiops-shell .aiops-wide, .aiops-shell .cc-title, .aiops-shell .cc-link { display: none; }
+  .aiops-mcontent > .ant-card.aiops-flat > .ant-card-head > .ant-card-head-wrapper > .ant-card-head-title { display: none; }
+  .aiops-mcontent > .ant-card.aiops-flat { background: transparent; border: 0; box-shadow: none; }
+  .aiops-mcontent > .ant-card.aiops-flat > .ant-card-head { padding: 0; border: 0; min-height: 0; }
+  .aiops-mcontent > .ant-card.aiops-flat > .ant-card-head .ant-card-extra { padding: 0 0 8px; }
+  .aiops-mcontent > .ant-card.aiops-flat > .ant-card-body { padding: 0; }
+  .aiops-shell .ant-space-item:has(> .aiops-ptitle:only-child), .aiops-shell .ant-space-item:has(> [data-testid="task-crumbs"]), .aiops-shell .ant-space-item:has(> .aiops-jump) { display: none; }
+  .aiops-shell .aiops-modebar .ant-alert-message { -webkit-line-clamp: 1; }
+  .at-answers .aiops-modebar, .at-terminals .aiops-modebar { display: none; }
+  .aiops-pull { display: flex; align-items: flex-end; justify-content: center; overflow: hidden; padding-bottom: 8px; color: #3ee0ff; font-size: 13px; }
+
+  /* ---------- tab bar and 更多 ---------- */
+  .aiops-tabbar > a, .aiops-tabbar > button { font-size: 11.5px; }
+  .aiops-tabbar .anticon { font-size: 22px; }
+  .aiops-more.ant-drawer-content, .aiops-sheet .ant-drawer-content { border-radius: 14px 14px 0 0; }
+  .aiops-more .ant-drawer-content-wrapper, .aiops-sheet .ant-drawer-content-wrapper { max-height: 88dvh; }
+  .aiops-more.ant-drawer-content, .aiops-sheet .ant-drawer-content, .ant-modal-wrap .ant-modal-content { background: #0b1424; border-top: 1px solid rgba(86, 196, 255, 0.35); }
+  .ant-modal-wrap .ant-modal-header { background: transparent; }
+  .aiops-sheet .ant-drawer-body { padding: 10px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .aiops-sheet .ant-drawer-header { padding: 10px 14px; }
+  .aiops-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .aiops-apps > a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 74px; border-radius: 12px;
+    color: rgba(255, 255, 255, 0.82); font-size: 12px; text-align: center; }
+  .aiops-apps .anticon { font-size: 25px; color: #3ee0ff; }
+  .aiops-apps > .on { background: rgba(62, 224, 255, 0.12); }
+  .aiops-more-notify { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(86, 196, 255, 0.14); }
+  .aiops-more-hint { display: block; margin-top: 4px; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+
+  /* ---------- folded rows ---------- */
+  .pf { display: block; }
+  .pf-body { display: none; }
+  .pf.open > .pf-body { display: block; padding: 4px 0 8px; }
+  .pf-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid rgba(86, 196, 255, 0.16);
+    border-radius: 8px; background: #0d1626; color: rgba(255, 255, 255, 0.88); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+  .pf-label { flex: 1 1 0; min-width: 0; }
+  .pf-note { color: rgba(255, 255, 255, 0.5); font-size: 13px; }
+  .pf-row > i, .ap-toggle > i { font-style: normal; font-size: 20px; line-height: 1; color: rgba(255, 255, 255, 0.45); transition: transform 0.15s; }
+  .pf.open > .pf-row > i, .ap.open .ap-toggle > i { transform: rotate(90deg); }
+  .pf + .pf, .ant-card + .pf { margin-top: 8px; }
+  .ag-item .pf { margin: 8px 0 0; }
+  .ant-card .pf { margin-bottom: 6px; }
+  .ant-card .pf-row { min-height: 42px; background: rgba(255, 255, 255, 0.03); font-size: 14px; }
+  /* Help texts pulled up by 16 px on the desktop sat on top of their field here. */
+  .aiops-shell .ant-form .ant-typography[style*="margin-top: -16px"] { margin-top: 0 !important; }
+
+  /* ---------- approvals: the facts, then two thumbs' reach of buttons ---------- */
+  .ap .ap-pending { display: none; }
+  .ap-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: rgba(255, 255, 255, 0.65); }
+  .ap-facts p { flex: 1 1 100%; margin: 0; color: rgba(255, 255, 255, 0.85); }
+  .ap-facts b { font-weight: 500; }
+  .ap-facts .ok { color: #5fd38d; } .ap-facts .bad { color: #ff7a7a; } .ap-facts .warn { color: #fbb315; }
+  .ap.ap-brief:not(.open) .ap-more { display: none; }
+  .ap.ap-brief.open .ap-more { margin-top: 8px; }
+  .ap-toggle { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0; border: 0; background: none; color: #3ee0ff; font: inherit; font-size: 13px; cursor: pointer; }
+  .aiops-shell .ap .ap-act, .aiops-sheet .ap .ap-act { margin-top: 4px !important; }
+
+  /* ---------- board: one column at a time ---------- */
+  .aiops-board-bar { flex-wrap: nowrap !important; margin-bottom: 8px !important; }
+  .aiops-shell .aiops-board-bar.ant-space-horizontal[style*="flex-wrap"] > .ant-space-item { flex: 0 0 auto; }
+  .aiops-shell .aiops-board-bar.ant-space-horizontal[style*="flex-wrap"] > .ant-space-item:nth-child(1),
+  .aiops-shell .aiops-board-bar.ant-space-horizontal[style*="flex-wrap"] > .ant-space-item:nth-child(2) { flex: 1 1 0 !important; min-width: 0; }
+  .aiops-board-bar .ant-space-item:has(> .aiops-drag-hint), .aiops-board-bar .ant-space-item:has(> [data-testid="board-search-count"]) { display: none; }
+  .aiops-cols { display: flex; position: sticky; top: 0; z-index: 6; margin: 0 -8px 8px; padding: 0 4px; background: #070c16; border-bottom: 1px solid rgba(86, 196, 255, 0.18); }
+  .aiops-cols button { flex: 1 1 auto; height: 46px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: rgba(255, 255, 255, 0.72); font: inherit;
+    font-size: 12.5px; line-height: 1.25; white-space: nowrap; cursor: pointer; }
+  .aiops-cols button b { display: block; font-size: 15px; }
+  .aiops-cols button.none { color: rgba(255, 255, 255, 0.36); }
+  .aiops-cols button[aria-selected="true"] { color: #3ee0ff; border-color: #3ee0ff; }
+  .aiops-board { min-height: 50dvh; align-content: flex-start; }
+  .aiops-board > .aiops-col-off { display: none; }
+  .aiops-shell .aiops-board > .ant-col > .ant-card { background: transparent; border: 0; box-shadow: none; }
+  .aiops-shell .aiops-board > .ant-col > .ant-card > .ant-card-body { padding: 0 !important; }
+  .aiops-shell .aiops-board > .ant-col > .ant-card > .ant-card-head { padding: 0; border: 0; min-height: 0; }
+  .aiops-shell .aiops-board > .ant-col > .ant-card > .ant-card-head .ant-card-head-title { display: none; }
+  .aiops-shell .aiops-task { cursor: pointer !important; position: relative; }
+  /* The whole card opens the task; its own buttons stay above that. */
+  .aiops-shell .aiops-task a[href^="/tasks/"]::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .aiops-shell .aiops-task .ant-btn { position: relative; z-index: 2; }
+  .aiops-shell .aiops-task .ant-card-body > div { margin: 4px 0 0 !important; }
+  .aiops-shell .aiops-task .aiops-who br { display: none; }
+  .aiops-shell .aiops-task .aiops-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: rgba(255, 255, 255, 0.55); }
+
+  /* ---------- task page ---------- */
+  .aiops-goal-steps.ant-steps-label-vertical .ant-steps-item { overflow: visible; flex: 1 1 0; min-width: 0; padding-inline-start: 0 !important; }
+  .aiops-goal-steps.ant-steps-label-vertical .ant-steps-item-content { width: 100%; margin-top: 4px; }
+  .aiops-goal-steps.ant-steps-label-vertical .ant-steps-item-icon { margin-inline: calc(50% - 12px) 0 !important; }
+  .aiops-goal-steps.ant-steps-label-vertical .ant-steps-item-title { font-size: 12px; padding: 0; }
+  .aiops-goal-steps.ant-steps-label-vertical .ant-steps-item-tail { margin-inline-start: 50%; padding: 3px 16px; width: 100%; }
+  .rt .ant-table-tbody > tr > td code, .rt .ant-table-tbody > tr > td .ant-typography { overflow-wrap: anywhere; white-space: normal !important; }
+
+  /* ---------- overview ---------- */
+  .aiops-shell .cc-head { padding: 6px 8px; }
+  .aiops-shell .cc-status { min-height: 34px; box-sizing: border-box; }
+  .aiops-shell .cc-fold { padding: 0 10px; }
+  .aiops-shell .cc-fold > .cc-ph { position: relative; min-height: 46px; margin: 0; }
+  .aiops-shell .cc-fold > .cc-ph .cc-fold-btn { display: block; position: absolute; inset: 0 -10px; border: 0; background: none; color: rgba(255, 255, 255, 0.45);
+    font-size: 20px; line-height: 46px; text-align: right; padding: 0 12px; cursor: pointer; }
+  .aiops-shell .cc-fold.open > .cc-ph .cc-fold-btn { transform: scaleY(-1); }
+  .aiops-shell .cc-fold > .cc-ph .cc-extra { position: relative; margin-right: 18px; }
+  .aiops-shell .cc-fold:not(.open) > .cc-pbody, .aiops-shell .cc-fold:not(.open) > .cc-ph .cc-extra { display: none; }
+  .aiops-shell .cc-fold.open { padding-bottom: 10px; }
+  .aiops-shell .cc-quiet .cc-quiet-t { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aiops-shell .cc-quiet .cc-ph .cc-extra { flex: none; }
+  .aiops-shell .cc-extra a, .aiops-shell .cc-extra .cc-chip { white-space: nowrap; }
+  /* One scroll per screen: a list inside the page does not scroll by itself. */
+  .aiops-shell .cc-list { max-height: none; overflow: visible; }
+  .aiops-shell .cc-feed { max-height: 60dvh; }
+  .aiops-shell button.cc-chip { min-height: 32px; padding-inline: 10px; }
+  .aiops-shell .cc-gs-hide, .aiops-shell .cc-gs-nextline { min-height: 34px; }
+
+  /* ---------- chat: the whole screen ---------- */
+  .aiops-phone.at-answers .aiops-mcontent { padding: 0 !important; }
+  .aiops-shell .chat-m:not(.chat-only) { border: 0; border-radius: 0; }
+  .chat-m .chat-title { flex: 1 1 0; min-width: calc(100% - 190px); order: 1; font-size: 15px; }
+  .chat-m .chat-title-edit { flex: 1 1 0; order: 1; font-size: 16px; }
+  .chat-m .chat-head > .chat-icon { order: 1; width: 40px; height: 36px; flex: none; }
+  .chat-m .chat-head > .chat-icon:first-child { order: 0; margin-left: -4px; }
+  .chat-m .chat-head > .chat-wb-open { order: 1; }
+  .chat-m .chat-head > .chat-sp { display: none; }
+  .chat-m .chat-head > .chat-pill { order: 2; flex: 1 1 40%; max-width: none; }
+  .chat-m:not(.chat-only) .chat-tools { flex-wrap: nowrap; gap: 4px; }
+  .chat-m:not(.chat-only) .chat-cmds { display: none; }
+  .chat-m .chat-tools .chat-model { min-width: 0; }
+  .chat-m .chat-tools .chat-send { flex: none; }
+  .chat-m .chat-btn, .chat-m .chat-new, .chat-m .chat-search, .chat-m .chat-arch { min-height: 34px; }
+  .chat-m .chat-plus, .chat-m .chat-tools > .chat-btn { min-width: 38px; font-size: 16px; }
+  .chat-m .chat-send { min-height: 36px; min-width: 60px; font-size: 14px; }
+  .chat-m .chat-item { padding-block: 9px; padding-right: 44px; }
+  .chat-m .chat-item-more { top: 0; right: 0; width: 44px; height: 100%; font-size: 18px; }
+  .chat-m .chat-slash div { padding: 10px 8px; }
+  .chat-m .chat-tool-h, .chat-m .chat-notes summary { padding-block: 5px; }
+  .chat-perm-acts .chat-send, .chat-perm-acts .chat-btn { min-height: 42px; flex: 1 1 40%; font-size: 14px; }
+  .wb-tabs button { padding: 11px 10px; font-size: 13px; }
+
+  /* ---------- keyboard open: the bar steps aside, chat and sheets fit what is left ---------- */
+  .aiops-kb .aiops-tabbar { display: none; }
+  .aiops-kb .chat-m:not(.chat-only) { position: fixed; left: 0; right: 0; top: var(--vv-top); height: var(--vv-h) !important; min-height: 0; z-index: 30; background: #0b1424; }
+  .aiops-kb .chat-m:not(.chat-only) .chat-head > .chat-pill { display: none; }
+  .aiops-kb .aiops-savebar.dirty { bottom: 8px; }
+  /* like the board: cancelling a task is on its own page, not under a scrolling thumb */
+  .aiops-shell .cc-flow-acts .cc-chip.danger { display: none; }
+
+  /* ---------- dialogs slide up from the bottom, within reach of the thumb ---------- */
+  .ant-modal-wrap:not(:has(.aiops-find)) { overflow: hidden; }
+  .ant-modal-wrap:not(:has(.aiops-find)) > .ant-modal { position: absolute; top: auto !important; bottom: 0; left: 0; right: 0; width: 100% !important; max-width: none; margin: 0; padding: 0; }
+  .ant-modal-wrap:not(:has(.aiops-find)) .ant-modal-content { display: flex; flex-direction: column; max-height: 90dvh; border-radius: 14px 14px 0 0; padding: 16px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .ant-modal-wrap:not(:has(.aiops-find)) .ant-modal-body { overflow-y: auto; min-height: 0; overscroll-behavior: contain; }
+  .ant-modal-footer, .ant-modal-confirm-btns { display: flex; gap: 8px; }
+  .ant-modal-footer > .ant-btn, .ant-modal-confirm-btns > .ant-btn { flex: 1 1 0; min-height: 44px; margin: 0 !important; }
+  .aiops-kb .ant-modal-wrap:not(:has(.aiops-find)) { top: var(--vv-top); bottom: auto; height: var(--vv-h); }
+  .aiops-kb .ant-modal-wrap:not(:has(.aiops-find)) .ant-modal-content { max-height: calc(var(--vv-h) - 12px); }
+
+  /* ---------- terminal ---------- */
+  .tm-keys { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; gap: 4px; padding: 4px; overflow-x: auto; background: #0b1424; scrollbar-width: none; }
+  .tm-keys button { flex: 0 0 auto; min-width: 42px; height: 36px; border: 1px solid rgba(86, 196, 255, 0.28); border-radius: 6px; background: rgba(255, 255, 255, 0.05); color: #d7e3f4; font: inherit; font-size: 13px; cursor: pointer; }
+  .tm-page.narrow .tm-screen:has(.tm-keys) { padding-bottom: 46px; }
+  .tm-page.narrow .tm-back { display: none; }
+}

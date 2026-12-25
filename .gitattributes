@@ -1,0 +1,8 @@
+# Shell scripts must keep LF line endings, also in a Windows checkout (core.autocrlf=true),
+# or bash and the containers that run them fail on "\r".
+*.sh       text eol=lf
+*.command  text eol=lf
+docker-entrypoint.sh text eol=lf
+# PowerShell scripts: CRLF, saved as UTF-8 with BOM so Windows PowerShell 5.1 reads the Chinese text.
+*.ps1      text eol=crlf
+*.cmd      text eol=crlf

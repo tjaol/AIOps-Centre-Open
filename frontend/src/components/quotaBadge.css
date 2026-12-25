@@ -1,0 +1,17 @@
+/* ADR-220: an account's plan quota; in a narrow card the reset time goes to a second line; colour only when it runs low. */
+.quota-badge { font-size: 12px; min-width: 0; color: inherit; }
+.quota-badge > span { white-space: nowrap; }
+.quota-badge.ok b, .quota-badge.ok { color: #52c41a; }
+.quota-badge.warn { color: #fbb315; }
+.quota-badge.low { color: #ff4d4f; }
+.quota-badge.none { opacity: 0.65; }
+/* ADR-246: ↻ next to the quota reads the account now. */
+.quota-wrap { min-width: 0; font-size: 12px; }
+.quota-refresh { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 22px; height: 22px;
+  margin: -3px 0 -3px 4px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: inherit; opacity: 0.8; cursor: pointer; }
+.quota-refresh:hover, .quota-refresh:focus-visible { opacity: 1; background: rgba(86, 196, 255, 0.16); }
+.quota-refresh.busy { cursor: progress; }
+.quota-refresh.busy svg { animation: quota-spin 1s linear infinite; }
+@keyframes quota-spin { to { transform: rotate(360deg); } }
+@media (pointer: coarse) { .quota-refresh { width: 36px; height: 32px; margin: -6px 0 -6px 2px; } }

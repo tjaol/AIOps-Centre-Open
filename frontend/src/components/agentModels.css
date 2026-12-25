@@ -1,0 +1,19 @@
+/* ADR-200: Settings page, one compact line per agent (wraps on phones). */
+.am-list { display: flex; flex-direction: column; gap: 6px; }
+.am-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.am-name { flex: 0 0 270px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-model { flex: 0 1 280px; min-width: 200px; }
+.am-effort { flex: 0 0 auto; min-width: 150px; }
+.am-note { font-size: 12px; }
+.am-failover { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
+.am-failover-select { flex: 0 1 auto; min-width: 220px; max-width: 100%; }
+.am-pick-select { flex: 0 1 auto; min-width: 200px; max-width: 100%; }
+.am-reserve { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.am-hint { font-size: 12px; margin: 6px 0 0 !important; }
+@media (max-width: 767px) {
+  .am-row { padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+  .am-name { flex: 1 1 100%; min-width: 0; white-space: normal; }
+  .am-model { flex: 1 1 150px; min-width: 0; }
+  .am-effort { flex: 1 1 130px; min-width: 0; }
+  .am-failover-select, .am-pick-select { flex: 1 1 100%; min-width: 0; }
+}

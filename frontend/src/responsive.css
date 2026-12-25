@@ -1,0 +1,89 @@
+/* No horizontal scrollbars (the owner, 5 Dec): tables wrap their cells to the page width, and on phones each
+   row becomes a labelled card (cells get their column title from labeled() in components/common.tsx). */
+.rt .ant-table-cell { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .rt .ant-table-thead { display: none; }
+  .rt .ant-table table, .rt .ant-table tbody, .rt .ant-table-tbody > tr { display: block; width: 100%; }
+  .rt .ant-table colgroup { display: none; }
+  .rt .ant-table-tbody > tr:not(.ant-table-placeholder) { padding: 6px 0; border-bottom: 1px solid rgba(128, 160, 200, 0.18); }
+  .rt .ant-table-tbody > tr > td { display: flex; align-items: baseline; gap: 10px; border: 0 !important; padding: 3px 4px !important; }
+  .rt .ant-table-tbody > tr > td[data-label]::before {
+    content: attr(data-label); flex: 0 0 88px; font-size: 12px; opacity: 0.6; overflow-wrap: anywhere;
+  }
+  .rt .ant-table-tbody > tr > td[data-label=""]::before { display: none; }
+  .rt .ant-table-tbody > tr > td > * { min-width: 0; }
+  .rt .ant-table-tbody > tr.ant-table-expanded-row > td { display: block; }
+}
+
+/* Scrollbars in the same dark, thin style everywhere (the owner, 6 Dec): no white system bar with arrows.
+   Chromium / Safari / Edge use the ::-webkit-scrollbar parts; Firefox uses scrollbar-width / -color. */
+html { color-scheme: dark; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-thumb {
+  background: rgba(86, 196, 255, 0.28); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(62, 224, 255, 0.6); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:active { background: rgba(62, 224, 255, 0.8); background-clip: padding-box; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: rgba(86, 196, 255, 0.35) transparent; }
+}
+
+/* Top navigation: see navbar.css. */
+
+/* ADR-148 incubator: cards fill the width, one column on phones. */
+.aiops-inc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+.aiops-inc-card .ant-card-body { padding: 10px 12px; }
+.aiops-inc-card .ant-collapse-header { padding: 4px 0 !important; font-size: 12px; }
+@media (max-width: 767px) { .aiops-inc-grid { grid-template-columns: 1fr; } }
+.aiops-idea { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.aiops-idea.dropped, .aiops-idea.sunk { opacity: 0.55; }
+.aiops-idea-score { min-width: 36px; text-align: center; font-weight: 600; margin: 2px 0 0; }
+.aiops-idea-main { flex: 1; min-width: 0; }
+.aiops-idea-acts { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .aiops-idea { flex-wrap: wrap; }
+  .aiops-idea-acts { width: 100%; padding-left: 44px; }
+  .aiops-idea-add { flex-wrap: wrap; }
+  .aiops-idea-add > * { flex: 1 1 100% !important; }
+}
+
+/* ADR-177: 启动项目 · 使用方法 on each incubated project card. */
+.aiops-inc-launch { display: inline-flex; gap: 10px; align-items: center; white-space: nowrap; }
+/* ADR-190/182/183: quota line, graduation panel, cost board, rehearsal list (compact, phone too) */
+.aiops-inc-quota { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.aiops-grad { margin-top: 6px; padding: 6px 8px; border: 1px solid var(--cc-border, rgba(127,127,127,.25)); border-radius: 6px; font-size: 12px; }
+.aiops-grad-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 2px; }
+.aiops-grad-row { line-height: 1.5; }
+.aiops-grad-row .ok { color: #52c41a; font-weight: 600; }
+.aiops-grad-row .no { color: #faad14; font-weight: 600; }
+.aiops-cost-list { font-size: 12px; }
+.aiops-cost-row { display: grid; grid-template-columns: 2fr 1.6fr 0.8fr 0.6fr 0.8fr; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--cc-border, rgba(127,127,127,.15)); align-items: center; }
+.aiops-cost-row.head { color: var(--cc-muted, #8a8a8a); }
+.aiops-reh-row { padding: 4px 0; border-bottom: 1px solid var(--cc-border, rgba(127,127,127,.15)); font-size: 12px; }
+.aiops-reh-risk { padding-left: 10px; }
+.aiops-reh-risk.premise { color: #FFB454; }
+.aiops-reh-risk.execution { color: #3DE0D0; }
+@media (max-width: 767px) {
+  .aiops-cost-row { grid-template-columns: 1.4fr 0.8fr 0.6fr 0.8fr; row-gap: 2px; }
+  .aiops-cost-row > span:first-child { grid-column: 1 / -1; }
+  .aiops-cost-row.head > span:first-child { display: none; }
+}
+
+/* ADR-208: machine names (算力) stand out in one accent everywhere they appear: terminal header, 算力 cards and
+   terminal list, 时刻表, 头脑风暴 machine work. Gradient text with a solid fallback. */
+.aiops-machine-name {
+  color: #3ee0ff; font-weight: 600;
+  background: linear-gradient(90deg, #3ee0ff 0%, #7aa7ff 55%, #b18cff 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+/* commands typed on a machine, shown in the pages: a coloured "$" and a terminal-like line */
+.aiops-cmd { font-family: "JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; color: #d7e3f4; }
+.aiops-cmd-sym { color: #5fd38d; font-weight: 700; margin-right: 2px; }
+/* ADR-208: logs shown on the pages, coloured like the terminals (components/LogView.tsx) */
+.aiops-log {
+  margin: 0; padding: 8px 10px; border-radius: 6px; background: #050a12; border: 1px solid rgba(86, 196, 255, 0.16);
+  color: #d7e3f4; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; line-height: 1.5;
+  font-family: "JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
